@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Birthday Message</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bungee&display=swap" rel="stylesheet">
+  <style>
+    * {margin:0;padding:0;list-style:none;border:0;box-sizing:border-box;text-decoration:none;color:inherit}
+    body {
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+      background:#f79d65;
+      font-family:"Bungee",cursive;
+      user-select:none;
+      overflow:hidden;
+    }
+    .message {
+      width:150px;height:150px;
+      border-radius:100%;
+      display:flex;justify-content:center;align-items:center;
+      transition:.4s;position:relative;
+    }
+    .message.clicked {
+      background:#ff6b6b;border-radius:0;width:100%;height:100vh;transition:1s;
+    }
+    .message.clicked .message__btn {display:none}
+    .message.clicked .message__text {opacity:1;visibility:visible;animation:text .6s 1s ease both;flex-direction:column;align-items:center;text-align:center}
+    @keyframes text {0%{opacity:0;transform:translatey(80px)}100%{opacity:1;transform:translatey(0)}}
+    .message__btn {
+      background:#ff6b6b;width:100%;height:100%;border-radius:50%;
+      cursor:pointer;font-family:"Bungee",cursive;color:#fff;letter-spacing:2px;z-index:2;
+      border:2px solid #cc444b;
+      box-shadow:0 8px 0 -2px #e63946,0 8px 0 0 #cc444b;
+      transition:.2s cubic-bezier(.55,.41,.37,1.41);
+      font-size:18px;
+    }
+    .message__btn:hover {transform:translatey(3px);box-shadow:0 0 0 -2px #e63946,0 0 0 0 #cc444b}
+    .message__text {opacity:0;visibility:hidden;position:absolute;display:flex;flex-wrap:wrap;z-index:1;justify-content:center}
+    .message__letters {font-size:80px;padding:10px;margin:0 -5px;text-transform:uppercase;position:relative;-webkit-text-stroke:2px #cc444b;animation:letters 1s ease infinite alternate}
+    @keyframes letters {0%{transform:translatey(20px)}100%{transform:translatey(-20px)}}
+    .message__letters:hover{animation-play-state:paused}
+    .message__letters:hover .message__letterMain{transform:translatey(-20px);transition:.4s}
+    .message__letters:hover .message__letterShadow{transform:translatey(-30px);filter:blur(10px);transition:.4s}
+    .message__letterMain {position:relative;z-index:1;transition:.4s}
+    .message__letterShadow {position:absolute;left:10px;top:20px;color:#e63946;transition:.4s}
+    .reload {
+      position:absolute;right:20px;top:20px;z-index:1;border-radius:40px;background:#f27059;
+      width:120px;height:50px;font-family:"Bungee",cursive;color:#fff;font-size:14px;letter-spacing:2px;
+      border:2px solid #cc444b;box-shadow:0 6px 0 -2px #e63946,0 6px 0 0 #cc444b;
+      transition:.2s;cursor:pointer;display:none;
+    }
+    .reload:hover{transform:translatey(3px);box-shadow:0 0 0 -2px #e63946,0 0 0 0 #cc444b}
+    #particles-js {position:absolute;width:100%;height:100%;background-repeat:no-repeat;background-size:cover;background-position:50% 50%;visibility:hidden;transform:scale(0);transition:.4s}
+    #particles-js.show {visibility:visible;transform:scale(1)}
+
+    /* --- Mobile responsiveness --- */
+    @media(max-width:900px){
+      .message__letters{font-size:40px;padding:5px}
+      .message__letterShadow{top:10px}
+      .message__btn{font-size:14px}
+      .reload{width:100px;height:40px;font-size:12px}
+    }
+    @media(max-width:500px){
+      .message__letters{font-size:30px;padding:4px}
+      .message__btn{font-size:12px;width:120px;height:120px;border-radius:50%}
+      .reload{width:90px;height:35px;font-size:10px}
+    }
+  </style>
+</head>
+<body>
+  <div class="message">
+    <button class="message__btn">click me</button>
+    <div class="message__text"></div> 
+  </div>
+  <button class="reload">reload</button>
+  <div id="particles-js"></div>
+
+  <!-- Background audio -->
+  <audio id="bg-music" src="bg-music.mp3" loop preload="auto"></audio>
+
+  <script src="https://cdn.jsdelivr.net/npm/particles.js"></script>
+  <script>
+    function message() {
+      const words = ["happy","birthday","tao"],
+        messageText = document.querySelector(".message__text"),
+        messageContainer = document.querySelector(".message"),
+        messageBtn = document.querySelector(".message__btn"),
+        reloadBtn = document.querySelector(".reload"),
+        particlesContainer = document.getElementById("particles-js"),
+        bgMusic = document.getElementById("bg-music");
+
+      const colors = ["#f7b267","#f79d65","#f4845f","#f27059","#f25c54"];
+      let colorIndex=0;
+
+      messageBtn.addEventListener("click", openMessage);
+      reloadBtn.addEventListener("click", openMessage);
+
+      function openMessage() {
+        if(messageContainer.classList.contains("clicked")) {
+          messageContainer.classList.remove("clicked");
+          reloadBtn.style.display ="none";
+          particlesContainer.classList.remove("show");
+          messageText.innerHTML="";
+          bgMusic.pause();
+          bgMusic.currentTime = 0;
+          buildMessage();
+        } else {
+          messageContainer.classList.add("clicked");
+          reloadBtn.style.display = "block";
+          setTimeout(()=>particlesContainer.classList.add("show"),1000);
+          // start music after click
+          bgMusic.play().catch(()=>console.log("User gesture required for audio"));
+        }
+      }
+
+      function buildMessage(){
+        words.forEach(word=>{
+          const line = document.createElement("div");
+          line.style.display="flex";
+          line.style.justifyContent="center";
+          line.style.width="100%";
+          [...word].forEach(ch=>{
+            const template=`
+              <p class="message__letters">
+                <span class="message__letterMain">${ch}</span>
+                <span class="message__letterShadow">${ch}</span>
+              </p>`;
+            line.insertAdjacentHTML("beforeend",template);
+          });
+          messageText.appendChild(line);
+        });
+        document.querySelectorAll(".message__letterMain").forEach(el=>{
+          if(colorIndex==colors.length) colorIndex=0;
+          el.style.color=colors[colorIndex];colorIndex++;
+        });
+      }
+      buildMessage();
+    }
+    message();
+
+    // particles.js config
+    particlesJS("particles-js",{
+      particles:{
+        number:{value:80,density:{enable:true,value_area:800}},
+        color:{value:["#f7b267","#f79d65","#f4845f","#f27059","#f25c54","#fff","#cc444b","#ff6b6b","#e63946"]},
+        shape:{type:"circle"},
+        opacity:{value:1},
+        size:{value:6,random:true},
+        line_linked:{enable:false},
+        move:{enable:true,speed:6,direction:"top",random:true,out_mode:"bounce"}
+      },
+      interactivity:{
+        detect_on:"canvas",
+        events:{onhover:{enable:true,mode:"repulse"},onclick:{enable:true,mode:"push"},resize:true},
+        modes:{repulse:{distance:150,duration:.4},push:{particles_nb:4}}
+      },
+      retina_detect:true
+    });
+  </script>
+</body>
+</html>
